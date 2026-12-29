@@ -28,6 +28,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      # El respaldo del Geoportal es un Excel y necesita la libreria xlsx.
+      - run: npm ci --ignore-scripts
 
       - name: Añadir el día de hoy al histórico
         run: node scripts/historico.mjs

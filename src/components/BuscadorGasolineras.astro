@@ -841,7 +841,10 @@ const field = 'w-full rounded-lg border border-borde bg-fondo px-3 py-2 text-sm 
     render();
   });
   masBtn.addEventListener('click', () => { visibles += 25; render(); });
-  $('gs-refresh')!.addEventListener('click', () => load(true));
+  $('gs-refresh')!.addEventListener('click', async () => {
+    await load(true);
+    renderFavoritos();
+  });
 
   $('gs-geo')!.addEventListener('click', () => {
     if (!('geolocation' in navigator)) { status.textContent = 'Tu navegador no permite la geolocalización.'; return; }

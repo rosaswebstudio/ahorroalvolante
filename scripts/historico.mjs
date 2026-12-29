@@ -8,11 +8,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { API_BASE as BASE } from '../src/lib/gasolineras.js';
+import { descargarNacional } from '../src/lib/listado-nacional.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DESTINO = path.join(RAIZ, 'src', 'data', 'historico.json');
-const BASE =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
 
 // Solo los dos combustibles mayoritarios: son los que mueven la decisión de repostar.
 const COMBUSTIBLES = { g95: 'Precio Gasolina 95 E5', ga: 'Precio Gasoleo A' };
@@ -38,12 +38,16 @@ const precio = (e, campo) => {
 };
 
 async function descargarDia(fecha, esHoy) {
-  const url = esHoy
-    ? `${BASE}/EstacionesTerrestres/`
-    : `${BASE}/EstacionesTerrestresHist/${ddmmyyyy(fecha)}`;
+  if (esHoy) return (await descargarNacional()).estaciones;
+  // Los dias pasados solo estan en la API, que no responde a servidores en la nube: el
+  // relleno hacia atras (--dias N) hay que lanzarlo desde un PC, no desde GitHub Actions.
+  const url = `${BASE}/EstacionesTerrestresHist/${ddmmyyyy(fecha)}`;
   for (let intento = 1; intento <= 3; intento++) {
     try {
-      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(60_000),
+      });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
       const lista = json.ListaEESSPrecio || [];
