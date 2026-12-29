@@ -9,8 +9,12 @@ Stack: **Astro 7 + JavaScript vanilla**, **Tailwind CSS v4**. Tema oscuro con ac
 
 ## Datos
 
-- API: `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/`
-  (pública, sin token, **CORS abierto** — verificado 16-07-2026).
+- API: `https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/`
+  (pública, sin token, **CORS abierto** — verificado 29-12-2026). Hasta el 02-12-2026 estaba en
+  `sedeaplicaciones.minetur.gob.es`, que ahora devuelve 503.
+- **Respaldo para el build y el histórico**: la API no responde a servidores en la nube, así que
+  Vercel y GitHub Actions usan el Excel horario del Geoportal (`src/lib/listado-nacional.js`).
+- Para rellenar días que falten en el histórico: `node scripts/historico.mjs --dias 30`, desde un PC.
 - Se consulta **por provincia** (`FiltroProvincia/{id}`, ~0,3-1 MB) y se reduce el payload a los
   campos útiles antes de cachearlo en localStorage (TTL 30 min, solo la última provincia).
 - Los precios llegan con coma decimal y coordenadas WGS84; se parsean en `src/lib/gasolineras.js`.
