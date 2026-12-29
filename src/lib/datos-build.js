@@ -1,7 +1,8 @@
 // Carga y agregación de precios para generar las páginas de provincia EN EL BUILD.
 // No importar desde el navegador: descarga el listado nacional entero (~12 MB).
-// Fuente: misma API oficial del Ministerio que usa el buscador (ver gasolineras.js).
-import { API_BASE, COMBUSTIBLES, PROVINCIAS, slugProvincia, slugify } from './gasolineras.js';
+// Fuente: API oficial del Ministerio, con el Excel del Geoportal de respaldo (ver listado-nacional.js).
+import { COMBUSTIBLES, PROVINCIAS, slugProvincia, slugify } from './gasolineras.js';
+import { descargarNacional } from './listado-nacional.js';
 import { analisisMunicipio, analisisMarca, analisisProvincia, clasificarRedes } from './analisis.js';
 import historico from '../data/historico.json';
 
@@ -72,30 +73,10 @@ const centroide = (lista) => {
 
 let cache = null;
 
-/** Descarga el listado nacional completo, con reintentos. Se cachea por proceso. */
+/** Listado nacional completo (ver listado-nacional.js). Se cachea por proceso. */
 export async function cargarNacional() {
-  if (cache) return cache;
-  let ultimo;
-  for (let intento = 1; intento <= 3; intento++) {
-    try {
-      const res = await fetch(`${API_BASE}/EstacionesTerrestres/`, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
-      const lista = json.ListaEESSPrecio || [];
-      // Guarda contra respuestas truncadas: el listado real ronda las 11.500 estaciones.
-      if (lista.length < 5000) throw new Error('respuesta incompleta (' + lista.length + ')');
-      cache = { fecha: json.Fecha || '', estaciones: lista };
-      return cache;
-    } catch (err) {
-      ultimo = err;
-      if (intento < 3) await new Promise((r) => setTimeout(r, 2000 * intento));
-    }
-  }
-  throw new Error(
-    'No se pudieron descargar los precios del Ministerio para el build: ' + ultimo.message
-  );
+  cache ??= await descargarNacional();
+  return cache;
 }
 
 // Algunas estaciones comunican el rótulo como "-" o vacío: sin letras ni números

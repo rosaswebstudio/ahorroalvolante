@@ -1,11 +1,11 @@
 // Datos y lógica del buscador de gasolineras.
 // Fuente: API oficial de precios de carburantes del Ministerio (Geoportal Gasolineras),
-// https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/
-// Pública, sin token y con CORS abierto (verificado 16-07-2026). Las estaciones están
+// https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/
+// Pública, sin token y con CORS abierto (verificado 29-12-2026). Las estaciones están
 // obligadas a comunicar sus precios; el listado se actualiza cada 30 minutos.
 
 export const API_BASE =
-  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
+  'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
 
 // Provincias (IDs de la propia API) con coordenadas aproximadas de su capital,
 // usadas solo para elegir la provincia más cercana al geolocalizar.
